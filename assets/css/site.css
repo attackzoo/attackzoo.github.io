@@ -117,6 +117,16 @@ em { font-style: italic; }
   .arch-stage:not(:last-child)::after { top: auto; bottom: -21px; right: auto; left: 30px; width: 2px; height: 16px; }
   .arch-stage:not(:last-child)::before { top: auto; bottom: -23px; right: auto; left: 26px; transform: rotate(135deg); }
 }
+/* Alternância entre as versões do site (qualificação e defesa) */
+.hero-titlebar { display: flex; align-items: center; justify-content: space-between; gap: 14px 28px; flex-wrap: wrap; }
+.version-switch { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; font-family: var(--font-ui); }
+.vs-label { font-size: .82rem; color: var(--ink-3); }
+.vs-seg { display: inline-flex; border: 1.5px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--card); }
+.vs-seg a { padding: 9px 18px; font-size: .98rem; font-weight: 600; text-decoration: none; color: var(--ink); white-space: nowrap; }
+.vs-seg a + a { border-left: 1.5px solid var(--ink); }
+.vs-seg a[aria-current="page"] { background: var(--ink); color: var(--paper); cursor: default; }
+.vs-seg a:not([aria-current]):hover { background: var(--signal); color: #14232D; }
+@media (max-width: 700px) { .version-switch { align-items: flex-start; } }
 .hero-sub { font-family: var(--font-ui); font-size: clamp(1.3rem, 2.6vw, 1.9rem); font-weight: 600; font-stretch: 88%; line-height: 1.2; margin: .5em 0 .6em; max-width: 30ch; }
 .hero-lede { max-width: 62ch; color: var(--ink-2); font-size: 1.2rem; }
 .hero-head { margin-bottom: 28px; }

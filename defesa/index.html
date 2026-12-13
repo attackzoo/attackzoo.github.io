@@ -1,0 +1,852 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AttackZoo | Defesa de Leonardo Bitzki</title>
+<meta name="description" content="AttackZoo: um testbed reprodutível e extensível para experimentação com ataques de rede. Site de apoio à defesa da dissertação de mestrado de Leonardo de Jesus Bitzki (PPGES/UNIPAMPA): o testbed, a campanha e as respostas das três frentes.">
+<meta property="og:title" content="AttackZoo: um testbed reprodutível e extensível para experimentação com ataques de rede">
+<meta property="og:description" content="60 ataques em contêineres, 1.200 capturas e seis questões respondidas: a detecção se transfere para clusters e rede real; 48,9% de cobertura das assinaturas institucionais; atributos de fluxo com 0,999 de acurácia balanceada, com ressalvas medidas.">
+<meta name="theme-color" content="#0C2733">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230C2733'/%3E%3Crect x='6' y='8' width='8' height='16' rx='2' fill='none' stroke='%23E2A019' stroke-width='2'/%3E%3Crect x='18' y='8' width='8' height='16' rx='2' fill='none' stroke='%23CFE3EA' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%23E2A019'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="stylesheet" href="../assets/css/site.css">
+<link rel="stylesheet" href="../assets/css/defesa.css">
+<script>
+  try { var t = localStorage.getItem('az-theme'); if (t) document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topbar">
+  <div class="wrap topbar-inner">
+    <a class="brand" href="#topo" aria-label="AttackZoo, início">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="7" width="9" height="18" rx="2"/><rect x="18" y="7" width="9" height="18" rx="2"/><circle cx="16" cy="16" r="2.4"/></svg>
+      AttackZoo
+    </a>
+    <nav class="nav" aria-label="Seções">
+      <a href="#problema">Problema</a>
+      <a href="#percurso">Percurso</a>
+      <a href="#como-funciona">Testbed</a>
+      <a href="#campanha">Campanha</a>
+      <a href="#frentes">Frentes</a>
+      <a href="#integracao">Integração</a>
+      <a href="#questoes">Questões</a>
+      <a href="#limites">Limites</a>
+      <a href="#execucao">Plano e execução</a>
+      <a href="#materiais">Materiais</a>
+    </nav>
+    <button class="theme-btn" id="themeBtn" type="button" aria-label="Alternar tema claro ou escuro">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>
+    </button>
+  </div>
+</header>
+
+<noscript><div class="caps-banner" role="alert"><div class="wrap"><strong>JavaScript está desativado.</strong> O texto do site e as tabelas continuam legíveis, mas o catálogo interativo, os gráficos e as animações não serão exibidos. Ative o JavaScript neste site para ver tudo.</div></div></noscript>
+<div class="caps-banner" id="capsBanner" role="alert" hidden></div>
+
+<main id="conteudo">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="topo">
+  <div class="wrap hero-head">
+    <p class="kicker">Defesa de dissertação de mestrado, PPGES/UNIPAMPA</p>
+    <div class="hero-titlebar">
+      <h1 class="hero-title">AttackZoo</h1>
+      <nav class="version-switch" aria-label="Versão do site">
+        <span class="vs-label">Versão do site</span>
+        <span class="vs-seg"><a href="../">Qualificação</a><a href="./" aria-current="page">Defesa</a></span>
+      </nav>
+    </div>
+    <p class="hero-sub">Um <em>testbed</em> reprodutível e extensível para experimentação com ataques de rede.</p>
+    <p class="hero-lede">Cada ataque vive no seu próprio contêiner, como um animal no seu recinto. O AttackZoo solta um de cada vez contra serviços de laboratório, grava todo o tráfego e transforma cada execução em evidência rastreável. Esta página resume a dissertação: o <em>testbed</em>, a campanha com o catálogo inteiro e o que as três frentes de análise descobriram sobre essas evidências.</p>
+  </div>
+
+  <div class="wrap">
+    <figure class="arch" id="arquitetura">
+      <h2 class="arch-title">A solução em uma figura</h2>
+      <ol class="arch-flow">
+        <li class="arch-stage">
+          <p class="arch-step">Especificar</p>
+          <h3>Repositório de artefatos</h3>
+          <ul>
+            <li><b>60</b> atacantes, um contêiner cada, descritos por <code>attack.yaml</code></li>
+            <li><b>9</b> serviços-alvo: Web, SSH, Telnet, SMB, MQTT, CoAP, XRCE-DDS, Zenoh, TLS legado</li>
+            <li><b>2</b> modelos de cliente benigno parametrizáveis</li>
+          </ul>
+        </li>
+        <li class="arch-stage">
+          <p class="arch-step">Operar</p>
+          <h3>Camada de operação</h3>
+          <ul>
+            <li>CLI única <code>attackzoo.py</code></li>
+            <li>Catálogo descoberto sozinho a partir dos metadados</li>
+            <li>Entrada: alvo, ataques, níveis, repetições, duração das fases</li>
+          </ul>
+        </li>
+        <li class="arch-stage">
+          <p class="arch-step">Executar e registrar</p>
+          <h3>Orquestração e instrumentação</h3>
+          <ul>
+            <li>Matriz serviço × ataque × nível × repetição</li>
+            <li>Cada execução: aquecimento 60 s, ataque 120 s, resfriamento 60 s</li>
+            <li>Em paralelo: captura <code>tcpdump</code>, sondas a cada 0,5 s, telemetria e registros</li>
+          </ul>
+          <p class="arch-out" style="--c:var(--signal)">Evidência bruta</p>
+        </li>
+        <li class="arch-stage">
+          <p class="arch-step">Derivar</p>
+          <h3>Artefatos derivados</h3>
+          <ul>
+            <li>Três trilhas de extração separadas: TShark (quadros), Scapy (pacotes), NTLFlowLyzer (fluxos)</li>
+            <li>Conjuntos de dados, relatórios e metadados de cada execução</li>
+          </ul>
+          <p class="arch-out" style="--c:var(--f1)">Evidência derivada</p>
+        </li>
+        <li class="arch-stage arch-use">
+          <p class="arch-step">Usar</p>
+          <h3>Três usos, três respostas</h3>
+          <ul>
+            <li><b>A</b> transferir: detecção mantida em 4 ambientes</li>
+            <li><b>B</b> testar detectores: 43 de 60 ataques detectados</li>
+            <li><b>C</b> caracterizar: o sinal de cada família, e seus limites</li>
+          </ul>
+          <p class="arch-out" style="--c:var(--f7)">Interpretação</p>
+        </li>
+      </ol>
+      <figcaption>Arquitetura do AttackZoo. A especificação declarativa (à esquerda) fica separada da orquestração: um ataque novo entra no repositório sem alterar as etapas seguintes. Os alvos podem ser contêineres, serviços do hospedeiro ou dispositivos reais incluídos de propósito na rede de laboratório.</figcaption>
+    </figure>
+  </div>
+
+  <div class="wrap people">
+    <dl>
+      <div><dt>Mestrando</dt><dd>Leonardo de Jesus Bitzki</dd></div>
+      <div><dt>Orientador</dt><dd>Prof. Dr. Diego Kreutz (UNIPAMPA)</dd></div>
+      <div><dt>Coorientador</dt><dd>Prof. Dr. Leandro Márcio Bertholdo (UFRGS)</dd></div>
+      <div><dt>Programa</dt><dd>Pós-Graduação em Engenharia de Software, UNIPAMPA</dd></div>
+    </dl>
+  </div>
+
+  <div class="wrap">
+    <ul class="facts" aria-label="Números do trabalho">
+      <li><b>60</b><span>ataques em contêineres, em 7 famílias</span></li>
+      <li><b>1.200</b><span>capturas de tráfego, 220,4 GB derivados</span></li>
+      <li><b>6 de 6</b><span>questões de pesquisa respondidas</span></li>
+      <li><b>4</b><span>ambientes: hospedeiro único, dois <em>clusters</em> e rede real da RNP</span></li>
+      <li><b>43 de 60</b><span>ataques detectados pelas assinaturas institucionais</span></li>
+      <li><b>54,8%</b><span>de cobertura com as regras novas nos 14 ataques visados, antes 23,0%</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ PROBLEMA ============ -->
+<section class="sec" id="problema">
+  <div class="wrap grid-2">
+    <div class="prose">
+      <h2>O problema: dados de ataque que ninguém consegue regenerar</h2>
+      <p>Para avaliar um sistema de detecção de intrusão, é preciso tráfego com ataques. A maior parte da literatura usa coleções estáticas, como NSL-KDD, UNSW-NB15 e CICIDS2017: registros de um ambiente e de uma época. Quando serviços, protocolos e estratégias de ataque mudam, essas coleções envelhecem, e sem o processo que as gerou não há como produzir uma versão nova.</p>
+      <p>Os <em>testbeds</em>, ambientes controlados para executar ataques, deveriam resolver isso. Mas, na comparação de onze trabalhos relacionados, a mediana foi de <strong>quatro ataques demonstrados por trabalho</strong>, e cinco deles não tinham repositório público de artefatos.</p>
+      <blockquote class="question">Como construir um <em>testbed</em> que permita executar ataques de rede de forma reprodutível e extensível, e em que medida as evidências que ele produz são úteis para caracterizar ataques e avaliar detecção, e transferíveis para outros ambientes?</blockquote>
+      <p class="note">Pergunta central da dissertação.</p>
+      <div class="answer">
+        <span class="answer-k">Resposta, em resumo</span>
+        <p>O AttackZoo executa os 60 ataques do catálogo com variação mediana de 0,59% entre repetições e cresce sem mudar o núcleo. As evidências servem para medir detecção e caracterizar ataques. A detecção se transfere para <em>clusters</em> e para a rede real entre sítios da RNP. O volume e os atributos de tempo dos ataques de requisição e resposta não se transferem: mudam com a latência, na magnitude que a emulação prevê.</p>
+      </div>
+    </div>
+    <figure class="chart-fig">
+      <div class="bars" id="testbedBars" role="img" aria-label="Número de ataques demonstrados por testbed: onze trabalhos relacionados entre 1 e 19 ataques, mediana de 4; AttackZoo com 60."></div>
+      <figcaption>Ataques demonstrados por <em>testbed</em>. O asterisco indica quantidade inferida das demonstrações, pois o trabalho não a informa. A linha marca a mediana dos relacionados (4). A comparação é indicativa: parte das quantidades foi inferida e os escopos diferem. Fonte: Bitzki et al., SBSeg 2026.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ CONCEITOS ============ -->
+<section class="sec sec-tint" id="evidencia">
+  <div class="wrap">
+    <h2>Três camadas de evidência</h2>
+    <p class="lead">A ideia que organiza todo o trabalho: separar o que foi registrado do que foi calculado e do que foi concluído. Assim, uma análise pode ser refeita a partir dos registros preservados, sem repetir o experimento, e um experimento pode ser repetido sem herdar as decisões analíticas anteriores.</p>
+    <ol class="layers">
+      <li style="--c:var(--signal)">
+        <h3>Evidência bruta</h3>
+        <p>O que aconteceu, preservado sem transformação: captura de pacotes (pcap), registros dos serviços, amostras das sondas e telemetria de hospedeiro e contêiner.</p>
+        <code>run03/dos_syn_flood_L3.pcap</code>
+      </li>
+      <li style="--c:var(--f1)">
+        <h3>Evidência derivada</h3>
+        <p>Representações calculadas a partir dos registros: atributos de pacote e de fluxo extraídos por TShark, Scapy e NTLFlowLyzer, em trilhas separadas.</p>
+        <code>frame.len, flow_duration, fwd_iat_std…</code>
+      </li>
+      <li style="--c:var(--f7)">
+        <h3>Interpretação</h3>
+        <p>Conclusões obtidas com critérios declarados, como "este padrão de tráfego caracteriza inundações TCP" ou "este alerta corresponde a este ataque".</p>
+        <code>sinal presente, detecção ausente</code>
+      </li>
+    </ol>
+    <p class="note">Reprodutibilidade e fidelidade não se implicam: um procedimento pode ser repetido com variação mínima e, ainda assim, não reproduzir filas de hardware ou latência de longa distância. Por isso o trabalho mediu as duas separadamente, e a fidelidade passou de limitação declarada a objeto de medida na frente A.</p>
+  </div>
+</section>
+
+<!-- ============ PERCURSO ============ -->
+<section class="sec" id="percurso">
+  <div class="wrap">
+    <h2>O percurso: três artigos encadeados e três frentes concluídas</h2>
+    <p class="lead">A dissertação é um compilado de artigos. Cada estudo nasceu de uma limitação do anterior: a escolha de um gateway para uma rede real de IoT pediu tráfego realista; o tráfego realista pediu um <em>testbed</em>; o <em>testbed</em> pediu uma campanha em escala; e a campanha abriu as perguntas que as frentes A, B e C responderam.</p>
+
+    <ol class="track">
+      <li class="track-step done">
+        <span class="step-n">1</span>
+        <div>
+          <p class="venue">ERRC 2025</p>
+          <h3>Qual gateway para a rede IoT do campus?</h3>
+          <p>No GT-IoTEdu da RNP, foram comparados pfSense, OPNsense, PacketFence e Sophos XG. O <strong>pfSense</strong> teve o melhor equilíbrio: 2.937 Mb/s no iperf, contra 2.641 Mb/s do OPNsense, com cerca de metade da memória. Ele integra <strong>Snort, Suricata e Zeek</strong>, os três detectores avaliados depois na frente B.</p>
+          <p class="answers">Responde à QP1</p>
+        </div>
+      </li>
+      <li class="track-step done">
+        <span class="step-n">2</span>
+        <div>
+          <p class="venue">SBCUP 2026 (publicado como NetSecBed)</p>
+          <h3>Como construir o <em>testbed</em>?</h3>
+          <p>A arquitetura separa a descrição declarativa do ataque da orquestração que o executa. Novos ataques entram sem tocar no núcleo. Um SYN flood repetido 20 vezes variou só 2,11 linhas em 1.671 (desvio padrão), e o orquestrador foi de 1 a 60 atacantes simultâneos com memória estável.</p>
+          <p class="answers">Responde à QP2</p>
+        </div>
+      </li>
+      <li class="track-step done">
+        <span class="step-n">3</span>
+        <div>
+          <p class="venue">SBSeg 2026, Salão de Ferramentas</p>
+          <h3>Ele aguenta o catálogo inteiro?</h3>
+          <p>Sim: 60 ataques, 4 níveis, 5 repetições, cerca de 82 horas sem supervisão. Resultado: 1.200 capturas, 672,1 GB brutos e 220,4 GB de conjuntos de dados, publicados em um pacote de 16,9 GB.</p>
+          <p class="answers">Responde à QP3</p>
+        </div>
+      </li>
+      <li class="track-step done">
+        <span class="step-n abc">A B C</span>
+        <div>
+          <p class="venue">Concluídas, setembro a dezembro de 2026</p>
+          <h3>As evidências servem para quê, e onde valem?</h3>
+          <p>Sobre o mesmo acervo, <strong>A</strong> mediu a transferência para emulação, dois <em>clusters</em> e rede real; <strong>B</strong> mediu o que Snort, Suricata e Zeek detectam e escreveu regras para 14 lacunas; <strong>C</strong> mapeou os atributos que carregam o sinal e testou se ele é do ataque ou do cenário.</p>
+          <p class="answers">Responde às QP4, QP5 e QP6</p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ COMO FUNCIONA ============ -->
+<section class="sec sec-tint" id="como-funciona">
+  <div class="wrap">
+    <h2>Como funciona: do <code>attack.yaml</code> ao conjunto de dados</h2>
+    <p class="lead">O ataque é a unidade experimental. Cada um é um contêiner de propósito único, descrito por metadados que dizem o que ele faz, contra qual serviço, com quais parâmetros e qual técnica do MITRE ATT&amp;CK representa. O mesmo <em>pipeline</em> executa qualquer item do catálogo.</p>
+
+    <div class="grid-2 how">
+      <div>
+        <h3>Acrescentar um ataque em três passos</h3>
+        <ol class="steps">
+          <li>Criar o diretório <code>docker/attackers/novo-ataque/</code> com um <code>Dockerfile</code>.</li>
+          <li>Colocar a lógica do ataque no <code>entrypoint.sh</code>.</li>
+          <li>Declarar os metadados no <code>attack.yaml</code>. Na próxima execução, o catálogo o descobre sozinho.</li>
+        </ol>
+<pre class="code" aria-label="Trecho real do attack.yaml do SYN flood"><code><span class="k">id</span>: dos_syn_flood
+<span class="k">name</span>: SYN Flood
+<span class="k">category</span>: 6) Denial of Service and Impact
+<span class="k">max_runtime_s</span>: 10
+<span class="k">target_mapping</span>:
+  <span class="k">target</span>: target_ip
+  <span class="k">port</span>: target_port
+<span class="k">mitre</span>:
+- https://attack.mitre.org/tactics/TA0040/
+- https://attack.mitre.org/techniques/T1498/001/
+<span class="k">intensity_params</span>:
+- <span class="k">key</span>: rate_pps
+- <span class="k">key</span>: payload_size</code></pre>
+      </div>
+      <div>
+        <h3>Um experimento é uma tupla</h3>
+        <p class="formula">E = (C, P, B, I, R)</p>
+        <dl class="tuple">
+          <div><dt>C</dt><dd><b>Cenário</b>: ataque, alvo e topologia mínima.</dd></div>
+          <div><dt>P</dt><dd><b>Parâmetros</b>: taxa, duração, porta, alvo.</dd></div>
+          <div><dt>B</dt><dd><b>Linha de base benigna</b>: perfil de tráfego, clientes, intervalos.</dd></div>
+          <div><dt>I</dt><dd><b>Instrumentação</b>: captura, registros, artefatos gerados.</dd></div>
+          <div><dt>R</dt><dd><b>Repetição</b>: número de execuções e janelas de aquecimento e resfriamento.</dd></div>
+        </dl>
+        <h3>Critérios de aceitação de cada execução</h3>
+        <ul class="checks">
+          <li>Sondas com mais de 95% de sucesso no aquecimento.</li>
+          <li>Nenhuma perda de pacotes na interface de captura.</li>
+          <li>Serviço recuperado (95% ou mais de sucesso) no resfriamento.</li>
+        </ul>
+<pre class="code"><code><span class="c"># a CLI única substitui scripts avulsos</span>
+python attackzoo.py list
+python attackzoo.py experiment --attack dos_syn_flood \
+       --levels L0,L1,L2,L3 --runs 5
+python attackzoo.py features --extractors tshark,scapy,ntlflowlyzer
+python attackzoo.py dataset</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ EXPERIMENTO POR DENTRO ============ -->
+<section class="sec" id="experimento">
+  <div class="wrap">
+    <h2>Um experimento por dentro: o SYN flood contra o servidor web</h2>
+    <p class="lead">Cada execução é uma série temporal com três fases. As sondas perguntam ao serviço, duas vezes por segundo, se ele responde e em quanto tempo. Compare os níveis: a degradação aparece só na janela de ataque e some no resfriamento.</p>
+    <div class="sim">
+      <div class="sim-controls" role="group" aria-label="Controles do experimento">
+        <span class="sim-label" id="lvlLabel">Nível</span>
+        <div class="seg" role="radiogroup" aria-labelledby="lvlLabel">
+          <button type="button" role="radio" aria-checked="true" data-level="L0">L0, sem ataque</button>
+          <button type="button" role="radio" aria-checked="false" data-level="L3">L3, intensidade máxima</button>
+        </div>
+      </div>
+      <canvas id="simCanvas" role="img" aria-label="Gráfico de latência das sondas ao longo de 240 segundos, com as fases de aquecimento, ataque e resfriamento."></canvas>
+      <div class="sim-read" aria-live="polite">
+        <div><span>Sucesso das sondas no ataque</span><b id="simOk">100%</b></div>
+        <div><span>Latência mediana no ataque</span><b id="simMed">poucos ms</b></div>
+        <div><span>p95 e p99 no ataque</span><b id="simTail">poucos ms</b></div>
+      </div>
+      <p class="note">Série ilustrativa, gerada a partir dos valores publicados no SBCUP 2026: em L0, 100% de sucesso e latência de poucos milissegundos em todas as fases; em L3, durante o ataque, 55,6% de sucesso, latência mediana de 1.275,74 ms e p95 e p99 perto de 2.002 ms (o limite de espera da sonda é 2 s). Essas mesmas sondas reaparecem na frente C: o tráfego delas foi parte do que os modelos aprenderam.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CATÁLOGO ============ -->
+<section class="sec sec-tint" id="catalogo">
+  <div class="wrap">
+    <h2>O catálogo: 60 ataques, 7 famílias, 9 serviços-alvo</h2>
+    <p class="lead">Serviços tradicionais e protocolos de IoT convivem no mesmo catálogo, com 35 técnicas ou subtécnicas e 9 táticas do MITRE ATT&amp;CK (versão 18). Filtre por família e toque em um ataque para ver seus metadados.</p>
+    <div class="filters" id="famFilters" role="group" aria-label="Filtrar por família"></div>
+    <div class="cat-layout">
+      <ul class="catalog" id="catalog" aria-label="Ataques do catálogo"></ul>
+      <aside class="detail" id="detail" aria-live="polite">
+        <p class="detail-empty">Selecione um ataque para ver descrição, alvo e mapeamento MITRE ATT&amp;CK.</p>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CAMPANHA ============ -->
+<section class="sec" id="campanha">
+  <div class="wrap">
+    <h2>A campanha: 1.200 capturas em cerca de 82 horas</h2>
+    <p class="lead">Cada linha da grade é um ataque; cada coluna, uma execução. São 4 níveis (L0 é o controle sem ataque) e 5 repetições por nível, com 60 s de aquecimento, 120 s de ataque e 60 s de resfriamento. A campanha rodou sem supervisão em um único hospedeiro (Ryzen 5 5600X, 16 GB), com travas de carga e de disco que nunca precisaram agir.</p>
+    <div class="camp">
+      <div class="camp-grid-wrap">
+        <div class="camp-cols" aria-hidden="true"><span>L0</span><span>L1</span><span>L2</span><span>L3</span></div>
+        <canvas id="campCanvas" role="img" aria-label="Grade de 60 ataques por 20 execuções sendo preenchida, uma captura por célula, até 1.200 capturas."></canvas>
+        <div class="camp-ctrl">
+          <button type="button" class="btn" id="campRun">Executar a campanha de novo</button>
+          <span class="mono" id="campClock">0 h de 82 h</span>
+          <span class="mono" id="campCount">0 de 1.200 capturas</span>
+        </div>
+      </div>
+      <dl class="camp-num">
+        <div><dt>Volume bruto</dt><dd>672,1 GB</dd></div>
+        <div><dt>Conjuntos de dados derivados</dt><dd>220,4 GB</dd></div>
+        <div><dt>Pacote público compactado</dt><dd>16,9 GB</dd></div>
+        <div><dt>Variação do tamanho de captura entre repetições</dt><dd>0,59%<small>mediana do coeficiente de variação (IQR 0,12% a 1,56%)</small></dd></div>
+        <div><dt>Variação do número de linhas</dt><dd>0,60%<small>IQR 0,15% a 1,87%</small></dd></div>
+      </dl>
+    </div>
+    <p class="note">Os valores de variação medem repetibilidade sob configuração fixa, e não semelhança com tráfego de produção. Uma leitura feita depois, sobre a cobertura de detecção, mostrou que uma única repetição teria bastado para ela: qualquer repetição isolada reproduz os mesmos 43 ataques detectados, com cobertura entre 48,5% e 49,3%. As cinco repetições existem por outro motivo: cumprem papéis fixos no protocolo da frente C. O volume também se concentra: seis inundações respondem por 85% dos bytes capturados, e a inundação ICMP sozinha, por 57%.</p>
+  </div>
+</section>
+
+<!-- ============ FRENTES ============ -->
+<section class="sec sec-tint" id="frentes">
+  <div class="wrap">
+    <h2>Três frentes sobre o mesmo acervo, três respostas</h2>
+    <p class="lead">As frentes correspondem aos usos do <em>testbed</em>: B o usa para testar detectores, C para caracterizar dados, e A verifica se esses resultados sobrevivem fora do laboratório. Cada aba abre com a resposta à sua questão e mostra a evidência que a sustenta.</p>
+
+    <div class="protocol">
+      <h3>Regra do jogo, congelada antes da análise e cumprida</h3>
+      <p>As cinco repetições tiveram papéis fixos no protocolo analítico (versão 1.1). Nada da quinta repetição orientou seleção de atributos, limiares ou regras: ela foi aberta uma única vez em cada frente, com os <em>pipelines</em> e as regras já fixados.</p>
+      <ol class="runs">
+        <li class="dev">run01<span>desenvolvimento</span></li>
+        <li class="dev">run02<span>desenvolvimento</span></li>
+        <li class="dev">run03<span>desenvolvimento</span></li>
+        <li class="val">run04<span>validação, no máximo uma correção</span></li>
+        <li class="lock opened">run05<span>teste protegido, aberto uma única vez <b class="ok-mark">✓</b></span></li>
+      </ol>
+      <p class="post"><span>Depois do congelamento (06/12/2026), cinco verificações à parte, todas com previsões registradas antes da coleta e sem alterar nenhum número publicado:</span>
+        <span class="pill" style="--c:var(--f1)">perda, <em>jitter</em> e MTU</span>
+        <span class="pill" style="--c:var(--f1)">camada 2 entre sítios</span>
+        <span class="pill" style="--c:var(--f1)">origem dos ACKs no <em>cluster</em></span>
+        <span class="pill" style="--c:var(--f6)">exaustão DHCP no Zeek 8</span>
+        <span class="pill" style="--c:var(--f7)">sondas na rotulagem</span>
+      </p>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Frentes de análise">
+      <button role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true" type="button"><b>A</b> Transferência</button>
+      <button role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false" type="button" tabindex="-1"><b>B</b> Detecção</button>
+      <button role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false" type="button" tabindex="-1"><b>C</b> Atributos</button>
+    </div>
+
+    <!-- Frente A -->
+    <div class="panel" role="tabpanel" id="panel-a" aria-labelledby="tab-a">
+      <h3>Os resultados valem fora de um único hospedeiro?</h3>
+      <div class="answer wide">
+        <span class="answer-k">Resposta à QP4</span>
+        <p>Sim para a detecção, que se manteve na emulação, nos dois <em>clusters</em> e na rede real entre sítios da RNP. Não para o volume e para os atributos de tempo dos ataques de requisição e resposta, que mudam com a latência na magnitude prevista pela emulação. A infraestrutura real acrescenta o que a emulação não modela: ela barra a origem forjada.</p>
+      </div>
+      <ul class="kv" aria-label="Alcance da frente A">
+        <li><b>54 de 54</b><span>células da emulação com detecção nos três motores</span></li>
+        <li><b>125 de 125</b><span>execuções em rede real com detecção, por motor</span></li>
+        <li><b>0,0 p.p.</b><span>de erro da previsão da inundação CoAP a 52,8 ms, fixada antes da coleta</span></li>
+      </ul>
+
+      <div class="block">
+        <h4>1. Envelope de transferência, por emulação calibrada</h4>
+        <div class="grid-2">
+          <div class="prose">
+            <p>O perfil de rede veio da matriz publicada de latências da Rede Ipê, onde opera o Cluster Nacional da RNP e o MENTORED. Seis ataques, escolhidos pelo mecanismo, rodaram ao vivo em 0, 30 e 170 ms de RTT e em três vazões, com duas repetições e os três motores: 54 células.</p>
+            <p>A detecção se manteve em todas. O que muda é a <strong>retenção de captura</strong>, isto é, os pacotes que chegam ao alvo na condição, divididos pelos da linha de base. A redução depende do mecanismo do ataque: requisição e resposta cai com a latência, inundação de <em>payload</em> grande cai com a banda, e inundações de pacote pequeno e varreduras de portas quase não mudam.</p>
+          </div>
+          <div class="hm-wrap">
+            <table class="hm">
+              <caption>Retenção de captura (% da linha de base)</caption>
+              <thead>
+                <tr><th></th><th colspan="3">0 ms</th><th colspan="3">30 ms</th><th colspan="3">170 ms</th></tr>
+                <tr><th scope="col">Ataque</th><th scope="col">livre</th><th scope="col">10</th><th scope="col">1</th><th scope="col">livre</th><th scope="col">10</th><th scope="col">1</th><th scope="col">livre</th><th scope="col">10</th><th scope="col">1</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">SYN flood<small>taxa</small></th><td data-r="1.0">100</td><td data-r="1.012">101</td><td data-r="1.038">104</td><td data-r="1.041">104</td><td data-r="1.046">105</td><td data-r="1.038">104</td><td data-r="1.036">104</td><td data-r="1.04">104</td><td data-r="1.042">104</td></tr>
+                <tr><th scope="row">Varredura de portas<small>conexão</small></th><td data-r="1.0">100</td><td data-r="1.003">100</td><td data-r="1.0">100</td><td data-r="1.0">100</td><td data-r="0.999">100</td><td data-r="0.999">100</td><td data-r="1.001">100</td><td data-r="1.017">102</td><td data-r="1.189">119</td></tr>
+                <tr><th scope="row">Inundação ICMP<small>banda</small></th><td data-r="1.0">100</td><td data-r="0.585">59</td><td data-r="0.047">5</td><td data-r="1.034">103</td><td data-r="0.537">54</td><td data-r="0.048">5</td><td data-r="1.027">103</td><td data-r="0.586">59</td><td data-r="0.054">5</td></tr>
+                <tr><th scope="row">Força bruta SSH<small>sessão</small></th><td data-r="1.0">100</td><td data-r="1.364">136</td><td data-r="1.873">187</td><td data-r="1.775">178</td><td data-r="1.791">179</td><td data-r="1.487">149</td><td data-r="1.225">123</td><td data-r="1.329">133</td><td data-r="1.622">162</td></tr>
+                <tr><th scope="row">Inundação CoAP<small>requisição-resposta</small></th><td data-r="1.0">100</td><td data-r="1.001">100</td><td data-r="1.001">100</td><td data-r="0.25">25</td><td data-r="0.249">25</td><td data-r="0.242">24</td><td data-r="0.048">5</td><td data-r="0.048">5</td><td data-r="0.048">5</td></tr>
+                <tr><th scope="row">Varredura web<small>requisição-resposta</small></th><td data-r="1.0">100</td><td data-r="1.0">100</td><td data-r="0.251">25</td><td data-r="0.06">6</td><td data-r="0.03">3</td><td data-r="0.051">5</td><td data-r="0.011">1</td><td data-r="0.011">1</td><td data-r="0.01">1</td></tr>
+              </tbody>
+            </table>
+            <div class="hm-key"><span>menos volume</span><span class="ramp"></span><span>igual à linha de base</span><span>▲ acima de 108%</span></div>
+            <p class="note">Vazão em Mbit/s ("livre" = sem limite); média de duas repetições. O aumento da força bruta SSH sob latência não se reproduziu na rede real, com cinco repetições: é variabilidade de ataque de sessão, não efeito robusto.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h4>2. Verificação em rede real: a emulação previu o MENTORED</h4>
+        <div class="grid-2">
+          <div class="prose">
+            <p>Os mesmos seis ataques, com as mesmas imagens (idênticas bit a bit), rodaram no MENTORED, entre sítios da RNP. Com o alvo em Goiás, o atacante ocupou o mesmo sítio, Minas Gerais e Rio Grande do Sul; um quarto ponto pôs o alvo em Pernambuco. RTTs medidos: 0,03, 13,7, 30,8 e 52,8 ms. Foram 25 execuções e 150 ataques, com as previsões registradas antes da coleta.</p>
+            <p>Na inundação CoAP, a retenção segue um modelo sem nenhum ajuste aos pontos degradados, min{1, D/[N(RTT+s)]}. Ele reproduz a emulação e a rede real; no quarto ponto, um teste fora da amostra, errou 0,0 ponto percentual. Na varredura web, o erro foi de 0,4 ponto. Os atributos de fluxo se deslocaram na mesma magnitude: a 30,8 ms, a varredura web gerou 71 fluxos com tempo entre pacotes de 22,3 ms, contra 71 fluxos e 21,4 ms na emulação a 30 ms.</p>
+            <p><strong>O que a emulação não modela:</strong> a inundação SYN com origem forjada não entregou nenhum pacote em nenhuma das 25 execuções, nem no mesmo sítio. O Calico descarta na saída do <em>pod</em> o tráfego com origem que não é dele. Na emulação, o mesmo ataque entregava cerca de 100%.</p>
+          </div>
+          <figure class="chart-fig">
+            <div id="rttReal" role="img" aria-label="Retenção de captura em função do RTT. Inundação CoAP: 100% na linha de base, 50% a 13,7 ms, 24% a 30,8 ms e 14% a 52,8 ms em rede real, sobre a curva do modelo, e 25% e 5% na emulação a 30 e 170 ms. Varredura web: 11%, 5% e 3% em rede real; 6% e 1% na emulação. Inundação ICMP e varredura de portas em torno de 100% em todos os pontos."></div>
+            <ul class="legend inline" id="rttLegend"></ul>
+            <figcaption>Retenção de captura contra o RTT. Círculos vazados: emulação (média de duas repetições); cheios: rede real no MENTORED (mediana e faixa de cinco execuções); linha: modelo da inundação CoAP, com N = 2.000 requisições, D = 15 s e s = 0,78 ms medido na linha de base.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="block">
+        <h4>3. Perda, <em>jitter</em> e MTU, sobre 30 ms</h4>
+        <div class="grid-2">
+          <div class="prose">
+            <p>A grade do envelope não variava perda, <em>jitter</em> nem MTU. Uma extensão pré-registrada aplicou essas perturbações aos mesmos seis ataques, sobre 30 ms, com três repetições: 90 execuções. A detecção se manteve nos três motores nas 24 células perturbadas.</p>
+            <p>Das 18 faixas de retenção previstas, 17 se confirmaram. A perda reduziu de forma desproporcional o volume dos ataques de requisição e resposta sequenciais. A exceção foi a inundação CoAP com 5% de perda (0,06, contra 0,09 a 0,31 previstos): o cliente retransmite a mensagem perdida com recuo exponencial, como prevê o protocolo, e cada perda custou de 2,2 a 4,6 s. <em>Jitter</em> e MTU reduzido não tiveram efeito.</p>
+          </div>
+          <div class="hm-wrap">
+            <table class="hm">
+              <caption>Retenção em relação a 30 ms sem perturbação</caption>
+              <thead><tr><th scope="col">Ataque</th><th scope="col">perda 1%</th><th scope="col">perda 5%</th><th scope="col"><em>jitter</em> ±5 ms</th><th scope="col">MTU 1.280</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">SYN flood</th><td data-r="1.01">1,01</td><td data-r="0.99">0,99</td><td data-r="1.01">1,01</td><td data-r="1.02">1,02</td></tr>
+                <tr><th scope="row">Inundação ICMP</th><td data-r="1.00">1,00</td><td data-r="0.94">0,94</td><td data-r="1.01">1,01</td><td data-r="1.01">1,01</td></tr>
+                <tr><th scope="row">Varredura de portas</th><td data-r="1.02">1,02</td><td data-r="1.05">1,05</td><td data-r="1.00">1,00</td><td data-r="1.00">1,00</td></tr>
+                <tr><th scope="row">Força bruta SSH</th><td data-r="1.14">1,14</td><td data-r="1.19">1,19</td><td data-r="1.17">1,17</td><td data-r="1.04">1,04</td></tr>
+                <tr><th scope="row">Varredura web</th><td data-r="0.87">0,87</td><td data-r="0.56">0,56</td><td data-r="1.04">1,04</td><td data-r="1.01">1,01</td></tr>
+                <tr><th scope="row">Inundação CoAP</th><td data-r="0.42">0,42</td><td data-r="0.06" class="flag" title="Fora da faixa prevista (0,09 a 0,31)">0,06</td><td data-r="1.00">1,00</td><td data-r="1.00">1,00</td></tr>
+              </tbody>
+            </table>
+            <p class="note">Média de três repetições. Contorno vermelho: a única faixa prevista que não se confirmou. A perda medida na calibração foi de 1,8% e 10,2% na ida e volta, para 2,0% e 9,8% esperados.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h4>4. O mesmo arquivo de definição em três ambientes</h4>
+        <div class="grid-2">
+          <div class="prose">
+            <p><strong>Portabilidade.</strong> Na verificação funcional em Kubernetes, 49 dos 60 ataques chegaram ao ponto de captura. A barra ao lado mostra o destino dos outros 11. O achado metodológico: a rede padrão de um <em>cluster</em> é roteada e não oferece domínio de camada 2, que ataques de difusão exigem da plataforma.</p>
+            <p><strong>Três ambientes.</strong> Um subconjunto de 16 ataques de cinco famílias rodou com o mesmo arquivo de definição no <em>cluster</em> do MENTORED, num <em>cluster</em> Kubernetes interno da UFRGS (atacante e alvo em nós distintos ou no mesmo nó) e na composição de contêineres de um hospedeiro, com cinco repetições. A detecção foi idêntica nos 14 ataques que alcançam o alvo, salvo uma execução do Suricata.</p>
+            <p><strong>Um efeito só do ambiente.</strong> No <em>cluster</em> da UFRGS, os ataques TCP de requisição e resposta capturaram de 38% a 77% a mais. A aplicação era a mesma (na varredura web, as mesmas 491 conexões e 22.026 segmentos com dados), mas o cliente enviava de 15 a 19 mil ACKs sem dados, contra cerca de 1.000. Uma verificação pré-registrada mostrou que são confirmações imediatas da pilha TCP dos nós (<em>kernel</em> 5.4): forçar o ACK imediato as leva a 23.008. O ambiente muda a contagem de pacotes e os atributos de fluxo sem mudar a aplicação nem a detecção.</p>
+          </div>
+          <div>
+            <figure class="chart-fig">
+              <div class="stack" id="k8sFinal" role="img" aria-label="Destino dos 60 ataques na verificação funcional em Kubernetes: 49 observados no ponto de captura e 11 com outro destino."></div>
+              <ul class="legend" id="k8sFinalLegend"></ul>
+              <figcaption>Os 60 ataques na verificação funcional em Kubernetes.</figcaption>
+            </figure>
+            <figure class="chart-fig">
+              <div id="estrat" role="img" aria-label="Captura de 16 ataques em três ambientes, como razão sobre o hospedeiro único. A maioria fica entre 0,9 e 1,1. No cluster da UFRGS, os ataques TCP de requisição e resposta ficam acima, de 1,14 a 1,77. FIN sem conexão e SYN com origem forjada não alcançam o alvo nos clusters."></div>
+              <ul class="legend inline">
+                <li style="--c:var(--f7)"><i class="dot"></i>MENTORED, mesmo sítio</li>
+                <li style="--c:var(--f1)"><i></i>UFRGS, nós distintos</li>
+                <li style="--c:var(--f3)"><i style="transform:rotate(45deg) scale(.85)"></i>UFRGS, mesmo nó</li>
+              </ul>
+              <figcaption>Captura em cada <em>cluster</em> dividida pela do hospedeiro único (mediana de cinco execuções). Faixa verde: margem de equivalência registrada antes da coleta.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h4>5. Camada 2 em <em>cluster</em> e entre sítios</h4>
+        <div class="grid-2">
+          <div class="prose">
+            <p>Com um enlace VXLAN ponto a ponto por par de atacante e alvo, o mesmo mecanismo que o MENTORED usa nos enlaces da topologia, os oito ataques de camada 2 rodaram no <em>cluster</em> da UFRGS e, depois, entre sítios do MENTORED (Rio Grande do Sul para Goiás, 31 a 36 ms, com a saída do atacante limitada a 10 Mbit/s). A detecção creditada foi a mesma do hospedeiro único, em todos os ataques, motores e repetições: <strong>6 dos 8</strong> ataques têm detecção.</p>
+            <p>A camada 2 deixa de ser uma família inexecutável em <em>cluster</em> quando a plataforma oferece enlaces de camada 2. Entre sítios, o volume da inundação de RA dependeu do posicionamento, e não da distância: o alvo cria uma rota para cada prefixo anunciado; no mesmo nó, esse processamento freia o atacante, e, entre nós, o excedente se perde antes da captura.</p>
+          </div>
+          <table class="tbl l2">
+            <caption>Detecção creditada nos oito ataques de camada 2</caption>
+            <thead><tr><th scope="col">Ataque</th><th scope="col">Snort</th><th scope="col">Suricata</th><th scope="col">Zeek</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Exaustão DHCP</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+              <tr><th scope="row">Inundação NS (IPv6)</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+              <tr><th scope="row">Inundação RA (IPv6)</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+              <tr><th scope="row">Inundação MLD (IPv6)</th><td class="yes">✓</td><td class="no">–</td><td class="yes">✓</td></tr>
+              <tr><th scope="row">Tabela CDP</th><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
+              <tr><th scope="row">TCN do STP</th><td class="no">–</td><td class="no">–</td><td class="yes">✓</td></tr>
+              <tr><th scope="row">Falsificação de ARP</th><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+              <tr><th scope="row">BPDU de configuração do STP</th><td class="no">–</td><td class="no">–</td><td class="no">–</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Para esta etapa, as quatro imagens baseadas no <em>yersinia</em> foram reconstruídas com a correção de um defeito do catálogo que as fazia enviar no máximo um quadro por execução. Na campanha canônica, com captura <code>DLT_LINUX_SLL2</code> e a imagem antiga, só 2 dos 8 tiveram detecção: parte da lacuna era limitação de captura.</p>
+      </div>
+    </div>
+
+    <!-- Frente B -->
+    <div class="panel" role="tabpanel" id="panel-b" aria-labelledby="tab-b" hidden>
+      <h3>O que Snort, Suricata e Zeek reconhecem dos 60 ataques?</h3>
+      <div class="answer wide">
+        <span class="answer-k">Resposta à QP5</span>
+        <p>Com o conjunto institucional, 48,9% das 3.600 tarefas (cada captura processada por um motor) têm detecção creditada, e 43 dos 60 ataques são detectados ao menos uma vez; sem as assinaturas que também disparam em tráfego legítimo, a cobertura cai a 40,1%. As regras novas, escritas para 14 lacunas, elevam a cobertura desses ataques de 23,0% para 54,8%, sem falso positivo nas campanhas benignas.</p>
+      </div>
+
+      <div class="block">
+        <h4>1. Cobertura por motor e por família</h4>
+        <div class="grid-2">
+          <figure class="chart-fig">
+            <div class="hb" id="motorCov" role="img" aria-label="Cobertura confirmatória por motor: Snort 44,6% (37,9% sem as assinaturas que disparam em tráfego benigno), Suricata 52,0% (43,5%), Zeek 50,1% (38,8%), agregado 48,9% (40,1%)."></div>
+            <div class="hb-key"><span><i style="background:var(--f1)"></i>sem as assinaturas que disparam em tráfego benigno</span><span><i style="background:color-mix(in srgb, var(--f1) 42%, transparent)"></i>resultado do protocolo</span></div>
+            <figcaption>Cobertura confirmatória com o conjunto institucional, por motor (1.200 tarefas cada, incluído L0, em que o ataque não é acionado). Restrita a L1–L3, a cobertura é de 61,5%, dado descritivo que não substitui o resultado do protocolo.</figcaption>
+          </figure>
+          <figure class="chart-fig">
+            <div class="hb" id="famCov" role="img" aria-label="Cobertura por família: força bruta 67,5% (2 de 2 ataques detectados), protocolos de IoT 66,7% (20 de 21), negação de serviço 47,1% (6 de 8), reconhecimento 42,2% (6 de 9), aplicação web 40,0% (6 de 10), exfiltração 37,5% (1 de 2), interceptação de camada 2 20,8% (2 de 8)."></div>
+            <div class="hb-key"><span><i style="background:var(--ink-2)"></i>detecção específica</span><span><i style="background:color-mix(in srgb, var(--ink-2) 42%, transparent)"></i>genérica, semanticamente relacionada</span></div>
+            <figcaption>Cobertura por família, separada em detecção específica e genérica. Força bruta e IoT lideram; a camada 2 fica na base, em parte por limitação de captura.</figcaption>
+          </figure>
+        </div>
+        <p class="note">Na linha de base, com regras públicas, a cobertura confirmatória é nula por construção: o mapeamento credita apenas assinaturas do conjunto institucional. Isso não quer dizer que as regras públicas nada detectem; o acréscimo do conjunto institucional equivale à sua própria cobertura.</p>
+      </div>
+
+      <div class="block">
+        <h4>2. Os 60 ataques, um a um</h4>
+        <figure class="chart-fig">
+          <div class="waffle" id="waffle" role="group" aria-label="Os 60 ataques por família, coloridos pela fração de tarefas com detecção creditada"></div>
+          <p class="wf-read" id="wfRead" aria-live="polite">Passe o cursor ou toque em um ataque.</p>
+          <div class="wf-key">
+            <span><i style="background:var(--f7)"></i>cor mais forte, mais tarefas com detecção</span>
+            <span><i style="border:1.5px dashed var(--ink-3)"></i>nunca detectado (17)</span>
+            <span><i style="background:var(--signal);border-radius:50%;width:9px;height:9px"></i>recebeu regras novas (14)</span>
+            <span><i style="box-shadow:0 0 0 2px var(--signal)"></i>antes não detectado, detectado pelas regras novas (5)</span>
+          </div>
+          <figcaption>Detecção creditada pelo conjunto institucional nas 60 tarefas de cada ataque (4 níveis × 5 repetições × 3 motores). Nenhum ataque é detectado só em L0, e o conjunto de ataques detectados é o mesmo em L1, L2 e L3.</figcaption>
+        </figure>
+      </div>
+
+      <div class="block">
+        <h4>3. Regras novas para 14 lacunas</h4>
+        <div class="grid-2">
+          <div class="prose">
+            <p>O diagnóstico das não detecções separou quatro causas: o tráfego nem estava na captura, não havia regra, a regra existia mas não disparava, ou disparava com a semântica errada. Para 14 ataques, foram escritas 25 assinaturas e políticas (15 assinaturas, cada uma para Snort e Suricata, e 10 políticas do Zeek), fundamentadas no tráfego real.</p>
+            <p>Antes do teste, elas passaram por regressão contra tráfego benigno (135 casos: nove serviços, três perfis de carga, cinco repetições, com clientes que concluem a autenticação): <strong>zero falso positivo</strong>, depois de uma recalibração do perfil SSH, que mudou o tráfego benigno, e não a regra, e de uma correção na política de falsificação de ARP do Zeek. Aplicadas uma única vez ao teste protegido, elevaram a detecção de 4 para 9 desses ataques, com a detecção específica de 3 para 60 tarefas.</p>
+            <p><strong>Cinco continuam sem detecção.</strong> Na descoberta do XRCE-DDS, o ataque é reativo e não foi acionado; no túnel ICMP, o segmento monitorado só contém a perna TCP; no Slowloris e na identificação de sistema operacional, as regras escritas não dispararam. Na exaustão DHCP, a causa apareceu depois do congelamento: a imagem tinha defeito de envio e a política do Zeek era incompatível com a versão do motor. Com a imagem corrigida, a regra nova disparou nas 10 capturas, no Snort e no Suricata; a política portada ao Zeek 8, também nas 10, e em nenhuma das 288 capturas benignas.</p>
+          </div>
+          <figure class="chart-fig">
+            <div class="dumb" id="rules14" role="img" aria-label="Tarefas com detecção nos 14 ataques visados, de 9 por ataque, no teste protegido: total de 29 para 69 de 126 tarefas; cinco ataques sem detecção antes passam a ter; cinco continuam sem detecção."></div>
+            <div class="hb-key"><span><i style="background:var(--ink-3)"></i>institucional</span><span><i style="background:var(--signal)"></i>ajustada, específica</span><span><i style="background:color-mix(in srgb, var(--signal) 40%, transparent)"></i>ajustada, genérica</span></div>
+            <figcaption>Tarefas com detecção creditada em <code>run05</code> (L1 a L3 × 3 motores = 9 por ataque). Cada regra nova credita detecção apenas ao ataque para o qual foi escrita.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="block">
+        <h4>4. O falso positivo do próprio conjunto institucional</h4>
+        <div class="grid-2">
+          <div class="prose">
+            <p>Medido à parte, com protocolo pré-registrado, sobre as mesmas capturas benignas: em <strong>90 das 135</strong> (67%), ao menos um motor emitiu alerta institucional; nos perfis baixo e médio, em 50 de 90. Dispararam 47 assinaturas. As que disparam em carga leve são acionadas pela simples presença do tráfego legítimo do serviço: todo GET CoAP acima de nove bytes, o identificador de versão que todo cliente SSH envia, todo início de conexão SMB.</p>
+          </div>
+          <div class="prose">
+            <p>Daí a análise de sensibilidade, também pré-registrada, que recalcula a cobertura sem crédito a essas assinaturas (40,1%). E daí a leitura: parte das detecções do conjunto institucional é presença de tráfego do serviço, e não comportamento do ataque. As regras novas e a medição do falso positivo serão repassadas ao Grupo de Trabalho IoTEdu.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Frente C -->
+    <div class="panel" role="tabpanel" id="panel-c" aria-labelledby="tab-c" hidden>
+      <h3>Quais grandezas do tráfego carregam o sinal de cada família?</h3>
+      <div class="answer wide">
+        <span class="answer-k">Resposta à QP6</span>
+        <p>Nos fluxos TCP, estatísticas de <em>flags</em> TCP, tempos entre pacotes e taxas separam ataque e benigno, com acurácia balanceada média de 0,999 em 15 ataques. Nas trilhas de pacote, só o tamanho do quadro sobrou depois dos filtros (0,860 em 22 ataques). A estabilidade da seleção foi parcial. E separação alta não basta: três testes pré-registrados mostraram quanto dela vinha do cenário, e não do ataque.</p>
+      </div>
+
+      <div class="block">
+        <h4>1. Dois regimes, no teste protegido</h4>
+        <div class="grid-2">
+          <div class="prose">
+            <p>A frente é diagnóstica, não preditiva: o produto é um mapa de quais atributos distinguem ataque de tráfego benigno, e não um classificador de intrusão. A comparação usa uma campanha benigna independente, pareada por serviço (135 casos). Endereços, <em>timestamps</em> e identificadores de cenário são removidos antes da seleção.</p>
+            <p>Foram 59 <em>pipelines</em> congelados, que cobrem 22 ataques de quatro famílias com serviço benigno pareável. Os subconjuntos foram derivados em run01 a run03, escolhidos em run04 e avaliados uma única vez em run05, sem reajuste, e interpretados por SHAP. Nos 15 ataques comuns às trilhas, o fluxo teve 0,999 de acurácia balanceada, contra 0,816 no pacote.</p>
+          </div>
+          <div>
+            <table class="tbl">
+              <caption>Métricas finais em run05, por trilha</caption>
+              <thead><tr><th scope="col">Trilha</th><th scope="col">Pares</th><th scope="col">Acur. bal.</th><th scope="col">Macro-F1</th><th scope="col">MCC</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">NTLFlowLyzer (fluxo)</th><td>15</td><td>0,9989</td><td>0,9993</td><td>0,9986</td></tr>
+                <tr><th scope="row">Scapy (pacote)</th><td>22</td><td>0,8603</td><td>0,8571</td><td>0,7428</td></tr>
+                <tr><th scope="row">TShark (pacote)</th><td>22</td><td>0,8603</td><td>0,8571</td><td>0,7428</td></tr>
+              </tbody>
+            </table>
+            <table class="tbl">
+              <caption>Atributos mais recorrentes</caption>
+              <thead><tr><th scope="col">Atributo</th><th scope="col">Trilha</th><th scope="col">Pares</th></tr></thead>
+              <tbody>
+                <tr><td><code>ack_flag_counts</code></td><td>fluxo</td><td>11</td></tr>
+                <tr><td><code>ack_flag_percentage_in_total</code></td><td>fluxo</td><td>11</td></tr>
+                <tr><td><code>bwd_ack_flag_counts</code></td><td>fluxo</td><td>8</td></tr>
+                <tr><td><code>bwd_bytes_rate</code></td><td>fluxo</td><td>6</td></tr>
+                <tr><td><code>frame_len</code> / <code>frame.len</code></td><td>pacote</td><td>22</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <h4>2. Separação alta não basta: três testes pré-registrados</h4>
+        <ol class="etests">
+          <li style="--c:var(--f1)">
+            <span class="et-k">E1, ablação</span>
+            <h5>Porta e protocolo, sozinhos, já separam</h5>
+            <div class="frac">
+              <span class="fl">Acurácia balanceada ≥ 0,95 só com porta e protocolo</span>
+              <span class="fb"><span data-w="66.7"></span></span><span class="fv">10 de 15 fluxo</span>
+              <span class="fb"><span data-w="54.5"></span></span><span class="fv">12 de 22 pacote</span>
+            </div>
+            <p>Esses campos separam ataque e benigno na maioria dos pares sem descrever o ataque, o que justifica a visão restritiva adotada.</p>
+          </li>
+          <li style="--c:var(--signal)">
+            <span class="et-k">E2, cenário sem ataque</span>
+            <h5>Em L0, modelos marcaram o tráfego do cenário</h5>
+            <div class="frac">
+              <span class="fl">Pares em que o tráfego de L0 foi marcado como ataque</span>
+              <span class="fb"><span data-w="53.3"></span></span><span class="fv">8 de 15 fluxo</span>
+              <span class="fb"><span data-w="54.5"></span></span><span class="fv">3 + 9 de 22 pacote</span>
+            </div>
+            <p>Aplicados às capturas em que o ataque não é acionado, os modelos marcaram como ataque o tráfego das sondas: no pacote, todo esse tráfego em 3 ataques e parte dele em outros 9.</p>
+          </li>
+          <li style="--c:var(--ok)">
+            <span class="et-k">E3, mecanismo</span>
+            <h5>A rotulagem tomara as sondas por ataque</h5>
+            <div class="frac">
+              <span class="fl">Com as sondas rotuladas como benignas</span>
+              <span class="fb"><span data-w="87.5"></span></span><span class="fv">efeito some em 7 de 8</span>
+              <span class="fb"><span data-w="96"></span></span><span class="fv">fluxo 0,92–1,00</span>
+              <span class="fb"><span data-w="48"></span></span><span class="fv">pacote ≈ 0,48</span>
+            </div>
+            <p>O ritmo das sondas supera os limiares fixados numa campanha benigna sem sondas. Corrigido o rótulo, o fluxo continuou separando o ataque; o pacote caiu, sinal de que dependia em parte das sondas.</p>
+          </li>
+        </ol>
+        <p class="note">A correção foi feita depois do teste, nos pares afetados. Os números publicados mantêm os rótulos originais; refazer a frente com as sondas separadas desde a origem é trabalho futuro.</p>
+      </div>
+
+      <div class="block">
+        <h4>3. O que a frente cobriu</h4>
+        <div class="grid-2">
+          <figure class="chart-fig">
+            <div class="cov" id="coverage" role="img" aria-label="Pares possíveis, elegíveis e analisáveis por família: reconhecimento 21 de 27, força bruta 6 de 6, negação de serviço 22 de 24, IoT 10 de 63; interceptação, web e exfiltração sem pares elegíveis."></div>
+            <figcaption>Pares ataque e extrator possíveis, elegíveis à rotulagem restritiva e analisáveis: 59 pares, 22 ataques de 4 famílias. A indisponibilidade fica no denominador; não é tratada como ausência de sinal.</figcaption>
+          </figure>
+          <div class="prose">
+            <p><strong>Transferência medida, não conjeturada.</strong> Recalculados sobre as capturas degradadas da frente A, os atributos de fluxo mostraram que a sensibilidade depende do padrão do ataque. Nas inundações e varreduras, cada fluxo tem um único pacote e não há tempo entre pacotes a transferir. Nos ataques de requisição e resposta, o tempo entre pacotes acompanha o RTT: na varredura web, de 0,3 ms na rede local para 163 ms a 170 ms de RTT, com as conexões concluídas caindo de cerca de 1.960 para 12. Um modelo treinado na rede local veria valores uma a duas ordens de grandeza maiores em longa distância.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INTEGRAÇÃO ============ -->
+<section class="sec" id="integracao">
+  <div class="wrap">
+    <h2>A leitura integrada: medição versus artefato</h2>
+    <p class="lead">As três frentes enfrentaram a mesma tarefa: distinguir o comportamento dos ataques dos efeitos introduzidos pela captura, pela configuração dos detectores e pelo ambiente experimental. Cada uma encontrou o seu artefato, e cada artefato foi medido, e não só declarado.</p>
+    <ul class="converge">
+      <li style="--c:var(--f1)">
+        <span class="cv-k"><b>A</b> Ambiente</span>
+        <dl>
+          <dt>O que parecia</dt><dd>O volume do <em>testbed</em> local vale para qualquer rede.</dd>
+          <dt>O que a medida mostrou</dt><dd>A rede local super-representa o volume e, para a origem forjada, o próprio alcance. Num segundo <em>cluster</em>, a mesma aplicação gera até 19 vezes mais ACKs sem dados.</dd>
+        </dl>
+      </li>
+      <li style="--c:var(--f6)">
+        <span class="cv-k"><b>B</b> Detectores</span>
+        <dl>
+          <dt>O que parecia</dt><dd>Lacuna é falta de regra; alerta é detecção do ataque.</dd>
+          <dt>O que a medida mostrou</dt><dd>Parte das lacunas é invisibilidade de captura, como na camada 2. Parte das detecções é a presença do tráfego do serviço: 67% das capturas benignas têm alerta institucional.</dd>
+        </dl>
+      </li>
+      <li style="--c:var(--f7)">
+        <span class="cv-k"><b>C</b> Atributos</span>
+        <dl>
+          <dt>O que parecia</dt><dd>Acurácia de 0,999 quer dizer que o modelo aprendeu o ataque.</dd>
+          <dt>O que a medida mostrou</dt><dd>Porta e protocolo, sozinhos, separam a maioria dos pares; em L0, modelos marcaram as sondas como ataque, porque a rotulagem as tomara por ataque.</dd>
+        </dl>
+      </li>
+    </ul>
+
+    <div class="insights">
+      <div>
+        <h3>Regra e modelo com limitações complementares</h3>
+        <p>A assinatura é interpretável e robusta à degradação, mas incompleta (49%, ou 40% sem as que disparam em tráfego benigno). O modelo é de alta acurácia nos pares estudados, mas pode depender de identificadores indiretos do cenário. A trivialidade aparece dos dois lados com a mesma origem: o sinal que identifica o serviço, e não o ataque. A regressão contra tráfego benigno a evitou nas regras novas.</p>
+      </div>
+      <div>
+        <h3>Casos difíceis, origens distintas</h3>
+        <p>A camada 2 parecia difícil nas duas frentes. Na B, era em parte limitação de captura: com enlace de camada 2, 6 dos 8 ataques têm detecção. Na C, a família não teve par elegível, o que é ausência de medida, e não dificuldade de caracterização. Força bruta e MQTT, com baixa separação só nas trilhas de pacote, pertencem às famílias que lideram a cobertura de detecção.</p>
+      </div>
+      <div>
+        <h3>Transferência: inferência refinada pela medida</h3>
+        <p>Conjeturou-se que os atributos de fluxo seriam frágeis à rede. A medida mostrou dois eixos de risco: contagem e volume, nos ataques cujo volume cai, e tempo entre pacotes, nos de requisição e resposta. A rede real confirmou os dois com a magnitude da emulação. A detecção por assinatura, nas condições avaliadas, continua a se transferir.</p>
+      </div>
+    </div>
+
+    <p class="quote-integrada"><b>Resposta integrada.</b> Nas condições medidas, as assinaturas institucionais detectam ao menos uma vez 43 dos 60 ataques (39 sem crédito à presença de tráfego do serviço). Nos ataques em que a transferência foi avaliada, a detecção se manteve nos que alcançaram o alvo. As regras novas elevam de 23,0% para 54,8% a cobertura dos 14 ataques visados, sem falso positivo. A caracterização por aprendizado de máquina distingue as condições adversarial e benigna com alta acurácia, com limitações de representação e de transferência medidas. Os três conjuntos de artefatos (envelope, auditoria e <em>pipelines</em> congelados) dão os critérios para separar ataque e ambiente de forma defensável.<span>Seção 7.4 da dissertação, discussão integrada das três frentes.</span></p>
+  </div>
+</section>
+
+<!-- ============ QUESTÕES ============ -->
+<section class="sec sec-tint" id="questoes">
+  <div class="wrap">
+    <h2>Seis questões de pesquisa, seis respostas</h2>
+    <ul class="qps">
+      <li class="qp done"><span class="qp-id">QP1</span><p>Qual plataforma de gateway melhor atende a uma rede IoT de campus automatizada?</p><p class="qp-ans">pfSense: melhor equilíbrio entre vazão, latência, recursos, flexibilidade e API, no cenário avaliado.</p><span class="qp-st">Respondida no ERRC 2025</span></li>
+      <li class="qp done"><span class="qp-id">QP2</span><p>Como estruturar um <em>testbed</em> que separe a especificação declarativa da orquestração e cresça sem mudar o núcleo?</p><p class="qp-ans">Quatro subsistemas, extensão em três passos e o experimento como tupla E; desvio de 2,11 linhas em 1.671 em 20 execuções.</p><span class="qp-st">Respondida no SBCUP 2026</span></li>
+      <li class="qp done"><span class="qp-id">QP3</span><p>O <em>testbed</em> sustenta uma campanha em escala de catálogo com artefatos rastreáveis e comparáveis?</p><p class="qp-ans">Sim: 1.200 capturas, 220,4 GB derivados, coeficiente de variação mediano de 0,59%.</p><span class="qp-st">Respondida no SBSeg 2026</span></li>
+      <li class="qp done"><span class="qp-id">QP4</span><p>Os resultados se transferem para <em>cluster</em> e para condições de latência, perda e vazão de uma rede real?</p><p class="qp-ans">A detecção sim, em quatro ambientes; volume e tempo mudam com a magnitude que a emulação prevê; a origem forjada é barrada.</p><span class="qp-st">Respondida pela frente A</span></li>
+      <li class="qp done"><span class="qp-id">QP5</span><p>Qual a cobertura de Snort, Suricata e Zeek sobre os 60 ataques, e quanto o conjunto institucional acrescenta?</p><p class="qp-ans">48,9% das tarefas, 43 de 60 ataques; 40,1% sem as assinaturas que disparam em tráfego legítimo; regras novas de 23,0% para 54,8%.</p><span class="qp-st">Respondida pela frente B</span></li>
+      <li class="qp done"><span class="qp-id">QP6</span><p>Quais atributos melhor discriminam cada família, e quão estável é essa seleção?</p><p class="qp-ans"><em>Flags</em> TCP, tempos entre pacotes e taxas no fluxo; só o tamanho do quadro no pacote; estabilidade parcial; parte da separação era do cenário.</p><span class="qp-st">Respondida pela frente C</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============ LIMITES E FUTURO ============ -->
+<section class="sec" id="limites">
+  <div class="wrap">
+    <h2>O que o trabalho não afirma</h2>
+    <p class="lead">As limitações foram declaradas desde a qualificação, e parte delas virou objeto de medida. As conclusões valem para os casos e as condições experimentais analisados.</p>
+    <ul class="limits">
+      <li><h3>Fidelidade</h3><p>Contêineres não reproduzem filas de hardware, <em>jitter</em> de longa distância nem amplificação em escala de Internet. A frente A mediu parte disso, mas a verificação real foi feita num <em>testbed</em> de pesquisa, em escala de piloto e até cerca de 53 ms; o extremo de 170 ms e as restrições de banda foram verificados só por emulação.</p></li>
+      <li><h3>Tráfego benigno</h3><p>A campanha original não teve clientes benignos: L0 é só ausência de ataque. As campanhas benignas independentes ajudam, mas não têm a diversidade de uma rede de produção, nem permitem estimar o falso positivo dela.</p></li>
+      <li><h3>Hospedeiro único</h3><p>A campanha canônica rodou em uma máquina. A comparação entre ambientes examinou essa limitação em 16 ataques; a reprodutibilidade entre hospedeiros heterogêneos em larga escala fica para depois.</p></li>
+      <li><h3>Formato de captura</h3><p>As capturas canônicas usam <code>DLT_LINUX_SLL2</code>: a trilha NTLFlowLyzer publicada ficou vazia, e o Snort exige conversão com MAC sintético, o que impede conclusões de camada 2 nesse motor. O executor usado no MENTORED e nos <em>clusters</em> já captura em Ethernet.</p></li>
+      <li><h3>Regras institucionais</h3><p>O repositório do GT-IoTEdu é privado: a condição institucional está congelada e documentada, mas terceiros não podem reexecutá-la. A reexecução dos motores não é estritamente determinística: o Suricata divergiu em 7 de 336 tarefas, todas no limiar.</p></li>
+      <li><h3>Escopo das frentes</h3><p>A frente C é diagnóstica, não um classificador validado, e a correção das sondas veio depois do teste. A frente B mede cobertura sobre um catálogo controlado, não desempenho operacional. Cada ataque é de etapa única: operações multiestágio não estão representadas.</p></li>
+    </ul>
+
+    <h3 class="mt">O que fica como trabalho futuro</h3>
+    <div class="future">
+      <div style="--c:var(--ink)"><h4>Dados do AttackZoo</h4><ul><li>Publicar o pacote completo, com a trilha NTLFlowLyzer revisada com ajustes de extração.</li><li>Adotar a captura em Ethernet na campanha completa, o que exige nova coleta.</li><li>Vincular o catálogo ao ATT&amp;CK em STIX e compor ataques em cadeias multiestágio.</li></ul></div>
+      <div style="--c:var(--f1)"><h4>Frente A</h4><ul><li>Verificação real acima de ~53 ms e com restrição de banda, o que exige outra infraestrutura decentralizada.</li><li>Exfiltração em rede real, após ajustes de parâmetros.</li><li>Perda em rajadas e combinações de perturbações em outras latências.</li></ul></div>
+      <div style="--c:var(--f6)"><h4>Frente B</h4><ul><li>Falso positivo institucional em uma rede em produção, com captura autorizada.</li><li>Revisar as assinaturas acionadas pela presença do serviço e ajustar as regras do Slowloris e da identificação de SO.</li><li>Avaliação de cobertura por terceiros.</li></ul></div>
+      <div style="--c:var(--f7)"><h4>Frente C</h4><ul><li>Refazer a rotulagem com as sondas separadas desde a origem e reavaliar todos os pares.</li><li>Atributos de conteúdo de aplicação (CoAP, MQTT, DNS, HTTP) nas trilhas de pacote.</li><li>Um conjunto núcleo de atributos para as sete famílias.</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PLANO E EXECUÇÃO (substitui o cronograma da qualificação) ============ -->
+<section class="sec sec-tint" id="execucao">
+  <div class="wrap">
+    <h2>Do plano à execução</h2>
+    <p class="lead">Na qualificação, o trabalho restante foi organizado em quatro marcos, com pontos de decisão datados e cortes de escopo decididos de antemão. Os marcos técnicos foram cumpridos, e o que não coube foi declarado como trabalho futuro, como o plano previa.</p>
+    <ol class="retro">
+      <li class="key"><time datetime="2026-10-23">23/10/2026</time><b>Qualificação aprovada</b><p>Três frentes em andamento; seleção de atributos validada em run04.</p></li>
+      <li><span class="t">M1 e M2</span><b>Ambientes definidos e decisão sobre o MENTORED</b><p>Ambiente de detecção congelado; o MENTORED foi usado, e não só preparado.</p></li>
+      <li><span class="t">M3</span><b>Cobertura dos 60 ataques</b><p>Condição institucional executada, não detecções diagnosticadas, regras novas com regressão.</p></li>
+      <li class="key"><time datetime="2026-12-06">06/12/2026</time><b>Congelamento geral</b><p><em>Pipelines</em>, regras e transformadores fixos; teste protegido aberto uma única vez em cada frente.</p></li>
+      <li><span class="t">09 a 12/12/2026</span><b>Cinco verificações à parte</b><p>Pré-registradas, depois do congelamento, sem alterar números publicados.</p></li>
+      <li class="key"><time datetime="2026-12-15">15/12/2026</time><b>Corte final de escopo</b><p>Pendências declaradas como trabalhos futuros na Seção 8.4.</p></li>
+    </ol>
+    <table class="tbl decisions">
+      <caption>Pontos de decisão da qualificação e o que aconteceu</caption>
+      <thead><tr><th scope="col">Data prevista</th><th scope="col">Decisão</th><th scope="col">Desfecho</th></tr></thead>
+      <tbody>
+        <tr><td>31/10/2026</td><td>Piloto no MENTORED</td><td class="out">Executado: 25 execuções entre sítios da RNP, em cinco combinações de atacante e alvo, e depois a camada 2 entre sítios. A QP4 foi verificada em rede real, e não só por emulação.</td></tr>
+        <tr><td>15/11/2026</td><td>Escopo da autoria de regras (até 14 lacunas)</td><td class="out">14 ataques, 25 assinaturas e políticas, com regressão contra tráfego benigno antes do teste.</td></tr>
+        <tr><td>30/11/2026</td><td>Congelamento geral</td><td class="out">Feito em 06/12/2026. Correções posteriores foram relatadas à parte, com previsões registradas, sem alterar os números publicados.</td></tr>
+        <tr><td>15/12/2026</td><td>Corte final de escopo</td><td class="out">O que não estava pronto virou trabalho futuro declarado; redação e defesa não foram cortadas.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ============ MATERIAIS ============ -->
+<section class="sec" id="materiais">
+  <div class="wrap grid-2">
+    <div>
+      <h2>Publicações</h2>
+      <ol class="pubs">
+        <li><p class="venue">ERRC 2025, p. 47–53</p><p class="pt"><a href="https://doi.org/10.5753/errc.2025.17739">IoTEdu: Network Services for the Automated Management of Campus Internet-of-Things Networks</a></p><p class="au">Bitzki, L.; Kreutz, D.; Bertholdo, L.</p></li>
+        <li><p class="venue">SBCUP 2026, CSBC, p. 290–302</p><p class="pt"><a href="https://doi.org/10.5753/sbcup.2026.23835">NetSecBed: A Container-Native Testbed for Reproducible Cybersecurity Experimentation</a></p><p class="au">Bitzki, L.; Kreutz, D.; Heinrich, T.; Bertholdo, L.; Quincozes, S.; Fideles, D.; Nogueira, A.</p></li>
+        <li><p class="venue">SBSeg 2026, Salão de Ferramentas, p. 109–118</p><p class="pt"><a href="https://doi.org/10.5753/sbseg_estendido.2026.33492">AttackZoo: A Reproducible Testbed for Attack Execution and Network Traffic Dataset Generation</a></p><p class="au">Bitzki, L.; Kreutz, D.; Bertholdo, L.; Kapelinski, C.</p></li>
+      </ol>
+      <h2 class="mt">Artefatos abertos</h2>
+      <ul class="links">
+        <li><a href="https://github.com/GT-IoTEdu/attackzoo-sbseg26">Código do AttackZoo (versão SBSeg 2026)</a></li>
+        <li><a href="https://github.com/GT-IoTEdu/sbcup2026-ataques">Código na versão SBCUP 2026 (NetSecBed)</a></li>
+        <li><a href="https://doi.org/10.6084/m9.figshare.33023765">Pacote de conjuntos de dados da campanha (figshare, 16,9 GB)</a></li>
+        <li><a href="https://gt-iotedu.github.io">Grupo de Trabalho IoTEdu da RNP</a></li>
+      </ul>
+    </div>
+    <div>
+      <!-- Banca da defesa: preencher quando a composição estiver confirmada, no mesmo formato da qualificação:
+      <h2>Banca examinadora</h2>
+      <ul class="banca">
+        <li><b>Prof. Dr. Diego Kreutz</b><span>Orientador, UNIPAMPA</span></li>
+        <li><b>Prof. Dr. Leandro Márcio Bertholdo</b><span>Coorientador, UFRGS</span></li>
+        <li><b>Nome</b><span>Instituição</span></li>
+      </ul>
+      -->
+      <h2>Contribuição</h2>
+      <p class="prose">O percurso resulta numa cadeia completa, que vai da decisão de infraestrutura à avaliação empírica de detecção e de caracterização, acompanhada da declaração de sob quais condições ela se sustenta. Os artefatos estão preservados e, com exceção da condição institucional de regras, reexecutáveis por terceiros; o pacote de dados publicado ainda não traz a trilha NTLFlowLyzer, que a versão revisada prevista deve incluir.</p>
+      <h2 class="mt">Outras versões</h2>
+      <p class="versions">Este site começou como apoio ao exame de qualificação. <a href="../">A versão da qualificação</a>, com as frentes ainda em andamento e o cronograma original, continua disponível.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-inner">
+    <p>Leonardo de Jesus Bitzki, Programa de Pós-Graduação em Engenharia de Software (PPGES), Universidade Federal do Pampa. AI Horizon Labs e GT-IoTEdu/RNP.</p>
+    <p>Execute ataques apenas contra alvos de laboratório ou dispositivos sob sua autorização.</p>
+  </div>
+</footer>
+
+<script src="../assets/js/caps.js"></script>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/defesa.js"></script>
+</body>
+</html>
