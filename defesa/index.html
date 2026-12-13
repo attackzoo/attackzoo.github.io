@@ -587,7 +587,7 @@ python attackzoo.py dataset</code></pre>
             <p>Medido à parte, com protocolo pré-registrado, sobre as mesmas capturas benignas: em <strong>90 das 135</strong> (67%), ao menos um motor emitiu alerta institucional; nos perfis baixo e médio, em 50 de 90. Dispararam 47 assinaturas. As que disparam em carga leve são acionadas pela simples presença do tráfego legítimo do serviço: todo GET CoAP acima de nove bytes, o identificador de versão que todo cliente SSH envia, todo início de conexão SMB.</p>
           </div>
           <div class="prose">
-            <p>Daí a análise de sensibilidade, também pré-registrada, que recalcula a cobertura sem crédito a essas assinaturas (40,1%). E daí a leitura: parte das detecções do conjunto institucional é presença de tráfego do serviço, e não comportamento do ataque. As regras novas e a medição do falso positivo serão repassadas ao Grupo de Trabalho IoTEdu.</p>
+            <p>Daí a análise de sensibilidade, também pré-registrada, que recalcula a cobertura sem crédito a essas assinaturas (40,1%). E daí a leitura: parte das detecções do conjunto institucional é presença de tráfego do serviço, e não comportamento do ataque. As regras novas estão publicadas com os artefatos da dissertação e, com a medição do falso positivo, serão repassadas ao Grupo de Trabalho IoTEdu.</p>
           </div>
         </div>
       </div>
@@ -605,7 +605,7 @@ python attackzoo.py dataset</code></pre>
         <h4>1. Dois regimes, no teste protegido</h4>
         <div class="grid-2">
           <div class="prose">
-            <p>A frente é diagnóstica, não preditiva: o produto é um mapa de quais atributos distinguem ataque de tráfego benigno, e não um classificador de intrusão. A comparação usa uma campanha benigna independente, pareada por serviço (135 casos). Endereços, <em>timestamps</em> e identificadores de cenário são removidos antes da seleção.</p>
+            <p>A frente é diagnóstica, não preditiva: o produto é um mapa de quais atributos distinguem ataque de tráfego benigno, e não um classificador de intrusão. A comparação usa uma campanha benigna independente, pareada por serviço (135 casos; capturas publicadas sob o <a href="https://doi.org/10.6084/m9.figshare.35308183">DOI 10.6084/m9.figshare.35308183</a>). Endereços, <em>timestamps</em> e identificadores de cenário são removidos antes da seleção.</p>
             <p>Foram 59 <em>pipelines</em> congelados, que cobrem 22 ataques de quatro famílias com serviço benigno pareável. Os subconjuntos foram derivados em run01 a run03, escolhidos em run04 e avaliados uma única vez em run05, sem reajuste, e interpretados por SHAP. Nos 15 ataques comuns às trilhas, o fluxo teve 0,999 de acurácia balanceada, contra 0,816 no pacote.</p>
           </div>
           <div>
@@ -766,7 +766,7 @@ python attackzoo.py dataset</code></pre>
 
     <h3 class="mt">O que fica como trabalho futuro</h3>
     <div class="future">
-      <div style="--c:var(--ink)"><h4>Dados do AttackZoo</h4><ul><li>Publicar o pacote completo, com a trilha NTLFlowLyzer revisada com ajustes de extração.</li><li>Adotar a captura em Ethernet na campanha completa, o que exige nova coleta.</li><li>Vincular o catálogo ao ATT&amp;CK em STIX e compor ataques em cadeias multiestágio.</li></ul></div>
+      <div style="--c:var(--ink)"><h4>Dados do AttackZoo</h4><ul><li>Publicar o pacote completo, com a trilha NTLFlowLyzer revisada com ajustes de extração e os endereços externos ao laboratório anonimizados.</li><li>Adotar a captura em Ethernet na campanha completa, o que exige nova coleta.</li><li>Vincular o catálogo ao ATT&amp;CK em STIX e compor ataques em cadeias multiestágio.</li></ul></div>
       <div style="--c:var(--f1)"><h4>Frente A</h4><ul><li>Verificação real acima de ~53 ms e com restrição de banda, o que exige outra infraestrutura decentralizada.</li><li>Exfiltração em rede real, após ajustes de parâmetros.</li><li>Perda em rajadas e combinações de perturbações em outras latências.</li></ul></div>
       <div style="--c:var(--f6)"><h4>Frente B</h4><ul><li>Falso positivo institucional em uma rede em produção, com captura autorizada.</li><li>Revisar as assinaturas acionadas pela presença do serviço e ajustar as regras do Slowloris e da identificação de SO.</li><li>Avaliação de cobertura por terceiros.</li></ul></div>
       <div style="--c:var(--f7)"><h4>Frente C</h4><ul><li>Refazer a rotulagem com as sondas separadas desde a origem e reavaliar todos os pares.</li><li>Atributos de conteúdo de aplicação (CoAP, MQTT, DNS, HTTP) nas trilhas de pacote.</li><li>Um conjunto núcleo de atributos para as sete famílias.</li></ul></div>
@@ -813,8 +813,10 @@ python attackzoo.py dataset</code></pre>
       <h2 class="mt">Artefatos abertos</h2>
       <ul class="links">
         <li><a href="https://github.com/GT-IoTEdu/attackzoo-sbseg26">Código do AttackZoo (versão SBSeg 2026)</a></li>
+        <li><a href="https://github.com/GT-IoTEdu/attackzoo-sbseg26/tree/main/contrib/dissertacao">Artefatos da dissertação: protocolo, critérios pré-registrados, scripts, resultados, regras novas e modelos congelados</a></li>
         <li><a href="https://github.com/GT-IoTEdu/sbcup2026-ataques">Código na versão SBCUP 2026 (NetSecBed)</a></li>
         <li><a href="https://doi.org/10.6084/m9.figshare.33023765">Pacote de conjuntos de dados da campanha (figshare, 16,9 GB)</a></li>
+        <li><a href="https://doi.org/10.6084/m9.figshare.35308183">Capturas das campanhas benignas (figshare, 423 capturas, CC BY 4.0)</a></li>
         <li><a href="https://gt-iotedu.github.io">Grupo de Trabalho IoTEdu da RNP</a></li>
       </ul>
     </div>
@@ -828,7 +830,7 @@ python attackzoo.py dataset</code></pre>
       </ul>
       -->
       <h2>Contribuição</h2>
-      <p class="prose">O percurso resulta numa cadeia completa, que vai da decisão de infraestrutura à avaliação empírica de detecção e de caracterização, acompanhada da declaração de sob quais condições ela se sustenta. Os artefatos estão preservados e, com exceção da condição institucional de regras, reexecutáveis por terceiros; o pacote de dados publicado ainda não traz a trilha NTLFlowLyzer, que a versão revisada prevista deve incluir.</p>
+      <p class="prose">O percurso resulta numa cadeia completa, que vai da decisão de infraestrutura à avaliação empírica de detecção e de caracterização, acompanhada da declaração de sob quais condições ela se sustenta. Os artefatos estão preservados e, com exceção da condição institucional de regras, reexecutáveis por terceiros: as análises, a partir dos artefatos publicados; o processamento das capturas, a partir de uma campanha regenerada com o <em>testbed</em> ou das capturas originais, preservadas. O pacote de dados publicado ainda não traz a trilha NTLFlowLyzer, que a versão revisada prevista deve incluir.</p>
       <h2 class="mt">Outras versões</h2>
       <p class="versions">Este site começou como apoio ao exame de qualificação. <a href="../">A versão da qualificação</a>, com as frentes ainda em andamento e o cronograma original, continua disponível.</p>
     </div>
