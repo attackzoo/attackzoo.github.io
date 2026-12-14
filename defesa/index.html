@@ -153,7 +153,7 @@
       <p class="note">Pergunta central da dissertação.</p>
       <div class="answer">
         <span class="answer-k">Resposta, em resumo</span>
-        <p>O AttackZoo executa os 60 ataques do catálogo com variação mediana de 0,59% entre repetições e cresce sem mudar o núcleo. As evidências servem para medir detecção e caracterizar ataques. A detecção se transfere para <em>clusters</em> e para a rede real entre sítios da RNP. O volume e os atributos de tempo dos ataques de requisição e resposta não se transferem: mudam com a latência, na magnitude que a emulação prevê.</p>
+        <p>O AttackZoo executa os 60 ataques do catálogo com coeficiente de variação mediano de 0,59% no tamanho das capturas entre repetições e cresce sem mudar o núcleo. As evidências servem para medir detecção e caracterizar ataques. A detecção se transfere para <em>clusters</em> e para a rede real entre sítios da RNP. O volume e os atributos de tempo dos ataques do tipo requisição-resposta não se transferem: mudam com a latência, na magnitude que a emulação prevê.</p>
       </div>
     </div>
     <figure class="chart-fig">
@@ -451,7 +451,7 @@ python attackzoo.py dataset</code></pre>
         <div class="grid-2">
           <div class="prose">
             <p>A grade do envelope não variava perda, <em>jitter</em> nem MTU. Uma extensão pré-registrada aplicou essas perturbações aos mesmos seis ataques, sobre 30 ms, com três repetições: 90 execuções. A detecção se manteve nos três motores nas 24 células perturbadas.</p>
-            <p>Das 18 faixas de retenção previstas, 17 se confirmaram. A perda reduziu de forma desproporcional o volume dos ataques de requisição e resposta sequenciais. A exceção foi a inundação CoAP com 5% de perda (0,06, contra 0,09 a 0,31 previstos): o cliente retransmite a mensagem perdida com recuo exponencial, como prevê o protocolo, e cada perda custou de 2,2 a 4,6 s. <em>Jitter</em> e MTU reduzido não tiveram efeito.</p>
+            <p>Das 16 faixas de retenção previstas, 15 se confirmaram, assim como a queda monotônica prevista para a varredura web. A perda reduziu de forma desproporcional o volume dos ataques do tipo requisição-resposta. A exceção foi a inundação CoAP com 5% de perda (0,06, contra 0,09 a 0,31 previstos): o cliente retransmite a mensagem perdida com recuo exponencial, como prevê o protocolo, e cada perda custou de 2,2 a 4,6 s. <em>Jitter</em> e MTU reduzido não alteraram o volume, salvo na força bruta SSH.</p>
           </div>
           <div class="hm-wrap">
             <table class="hm">
@@ -520,7 +520,7 @@ python attackzoo.py dataset</code></pre>
             </tbody>
           </table>
         </div>
-        <p class="note">Para esta etapa, as quatro imagens baseadas no <em>yersinia</em> foram reconstruídas com a correção de um defeito do catálogo que as fazia enviar no máximo um quadro por execução. Na campanha canônica, com captura <code>DLT_LINUX_SLL2</code> e a imagem antiga, só 2 dos 8 tiveram detecção: parte da lacuna era limitação de captura.</p>
+        <p class="note">Para esta etapa, as quatro imagens baseadas no <em>yersinia</em> foram reconstruídas com um ajuste de configuração: na versão do catálogo, a forma como a ferramenta era acionada limitava o envio a no máximo um quadro por execução. Na campanha canônica, com captura <code>DLT_LINUX_SLL2</code> e a imagem antiga, só 2 dos 8 tiveram detecção: a lacuna vinha em parte da captura e em parte da configuração das imagens.</p>
       </div>
     </div>
 
@@ -543,7 +543,7 @@ python attackzoo.py dataset</code></pre>
           <figure class="chart-fig">
             <div class="hb" id="famCov" role="img" aria-label="Cobertura por família: força bruta 67,5% (2 de 2 ataques detectados), protocolos de IoT 66,7% (20 de 21), negação de serviço 47,1% (6 de 8), reconhecimento 42,2% (6 de 9), aplicação web 40,0% (6 de 10), exfiltração 37,5% (1 de 2), interceptação de camada 2 20,8% (2 de 8)."></div>
             <div class="hb-key"><span><i style="background:var(--ink-2)"></i>detecção específica</span><span><i style="background:color-mix(in srgb, var(--ink-2) 42%, transparent)"></i>genérica, semanticamente relacionada</span></div>
-            <figcaption>Cobertura por família, separada em detecção específica e genérica. Força bruta e IoT lideram; a camada 2 fica na base, em parte por limitação de captura.</figcaption>
+            <figcaption>Cobertura por família, separada em detecção específica e genérica. Força bruta e IoT lideram; a camada 2 fica na base, em parte por limitação de captura e pela configuração das imagens, ajustada depois.</figcaption>
           </figure>
         </div>
         <p class="note">Na linha de base, com regras públicas, a cobertura confirmatória é nula por construção: o mapeamento credita apenas assinaturas do conjunto institucional. Isso não quer dizer que as regras públicas nada detectem; o acréscimo do conjunto institucional equivale à sua própria cobertura.</p>
@@ -570,7 +570,7 @@ python attackzoo.py dataset</code></pre>
           <div class="prose">
             <p>O diagnóstico das não detecções separou quatro causas: o tráfego nem estava na captura, não havia regra, a regra existia mas não disparava, ou disparava com a semântica errada. Para 14 ataques, foram escritas 25 assinaturas e políticas (15 assinaturas, cada uma para Snort e Suricata, e 10 políticas do Zeek), fundamentadas no tráfego real.</p>
             <p>Antes do teste, elas passaram por regressão contra tráfego benigno (135 casos: nove serviços, três perfis de carga, cinco repetições, com clientes que concluem a autenticação): <strong>zero falso positivo</strong>, depois de uma recalibração do perfil SSH, que mudou o tráfego benigno, e não a regra, e de uma correção na política de falsificação de ARP do Zeek. Aplicadas uma única vez ao teste protegido, elevaram a detecção de 4 para 9 desses ataques, com a detecção específica de 3 para 60 tarefas.</p>
-            <p><strong>Cinco continuam sem detecção.</strong> Na descoberta do XRCE-DDS, o ataque é reativo e não foi acionado; no túnel ICMP, o segmento monitorado só contém a perna TCP; no Slowloris e na identificação de sistema operacional, as regras escritas não dispararam. Na exaustão DHCP, a causa apareceu depois do congelamento: a imagem tinha defeito de envio e a política do Zeek era incompatível com a versão do motor. Com a imagem corrigida, a regra nova disparou nas 10 capturas, no Snort e no Suricata; a política portada ao Zeek 8, também nas 10, e em nenhuma das 288 capturas benignas.</p>
+            <p><strong>Cinco continuam sem detecção.</strong> Na descoberta do XRCE-DDS, o ataque é reativo e não foi acionado; no túnel ICMP, o segmento monitorado só contém a perna TCP; no Slowloris e na identificação de sistema operacional, as regras escritas não dispararam. Na exaustão DHCP, a causa apareceu depois do congelamento: a imagem ainda não tinha o ajuste de configuração feito para a camada 2, e a política do Zeek era incompatível com a versão do motor. Com a imagem corrigida, a regra nova disparou nas 10 capturas, no Snort e no Suricata; a política portada ao Zeek 8, também nas 10, e em nenhuma das 288 capturas benignas.</p>
           </div>
           <figure class="chart-fig">
             <div class="dumb" id="rules14" role="img" aria-label="Tarefas com detecção nos 14 ataques visados, de 9 por ataque, no teste protegido: total de 29 para 69 de 126 tarefas; cinco ataques sem detecção antes passam a ter; cinco continuam sem detecção."></div>
@@ -704,7 +704,7 @@ python attackzoo.py dataset</code></pre>
         <span class="cv-k"><b>B</b> Detectores</span>
         <dl>
           <dt>O que parecia</dt><dd>Lacuna é falta de regra; alerta é detecção do ataque.</dd>
-          <dt>O que a medida mostrou</dt><dd>Parte das lacunas é invisibilidade de captura, como na camada 2. Parte das detecções é a presença do tráfego do serviço: 67% das capturas benignas têm alerta institucional.</dd>
+          <dt>O que a medida mostrou</dt><dd>Parte das lacunas é invisibilidade de captura ou configuração da imagem do ataque, como na camada 2. Parte das detecções é a presença do tráfego do serviço: 67% das capturas benignas têm alerta institucional.</dd>
         </dl>
       </li>
       <li style="--c:var(--f7)">
@@ -723,7 +723,7 @@ python attackzoo.py dataset</code></pre>
       </div>
       <div>
         <h3>Casos difíceis, origens distintas</h3>
-        <p>A camada 2 parecia difícil nas duas frentes. Na B, era em parte limitação de captura: com enlace de camada 2, 6 dos 8 ataques têm detecção. Na C, a família não teve par elegível, o que é ausência de medida, e não dificuldade de caracterização. Força bruta e MQTT, com baixa separação só nas trilhas de pacote, pertencem às famílias que lideram a cobertura de detecção.</p>
+        <p>A camada 2 parecia difícil nas duas frentes. Na B, tinha origens que a campanha não separa, a captura e a configuração das imagens: com enlace de camada 2 e imagens ajustadas, 6 dos 8 ataques têm detecção. Na C, a família não teve par elegível, o que é ausência de medida, e não dificuldade de caracterização. Força bruta e MQTT, com baixa separação só nas trilhas de pacote, pertencem às famílias que lideram a cobertura de detecção.</p>
       </div>
       <div>
         <h3>Transferência: inferência refinada pela medida</h3>
@@ -767,7 +767,7 @@ python attackzoo.py dataset</code></pre>
     <h3 class="mt">O que fica como trabalho futuro</h3>
     <div class="future">
       <div style="--c:var(--ink)"><h4>Dados do AttackZoo</h4><ul><li>Publicar o pacote completo, com a trilha NTLFlowLyzer revisada com ajustes de extração e os endereços externos ao laboratório anonimizados.</li><li>Adotar a captura em Ethernet na campanha completa, o que exige nova coleta.</li><li>Vincular o catálogo ao ATT&amp;CK em STIX e compor ataques em cadeias multiestágio.</li></ul></div>
-      <div style="--c:var(--f1)"><h4>Frente A</h4><ul><li>Verificação real acima de ~53 ms e com restrição de banda, o que exige outra infraestrutura decentralizada.</li><li>Exfiltração em rede real, após ajustes de parâmetros.</li><li>Perda em rajadas e combinações de perturbações em outras latências.</li></ul></div>
+      <div style="--c:var(--f1)"><h4>Frente A</h4><ul><li>Verificação real acima de ~53 ms e com restrição de banda, o que exige outras regiões do MENTORED ou outro <em>testbed</em>.</li><li>Camada 2 entre sítios sem teto de vazão e a causa, no <em>kernel</em>, do excesso de ACKs, o que depende de anuência e análise de impacto nas infraestruturas.</li><li>Exfiltração em rede real, após ajustes de parâmetros.</li><li>Perda em rajadas e combinações de perturbações em outras latências.</li></ul></div>
       <div style="--c:var(--f6)"><h4>Frente B</h4><ul><li>Falso positivo institucional em uma rede em produção, com captura autorizada.</li><li>Revisar as assinaturas acionadas pela presença do serviço e ajustar as regras do Slowloris e da identificação de SO.</li><li>Avaliação de cobertura por terceiros.</li></ul></div>
       <div style="--c:var(--f7)"><h4>Frente C</h4><ul><li>Refazer a rotulagem com as sondas separadas desde a origem e reavaliar todos os pares.</li><li>Atributos de conteúdo de aplicação (CoAP, MQTT, DNS, HTTP) nas trilhas de pacote.</li><li>Um conjunto núcleo de atributos para as sete famílias.</li></ul></div>
     </div>
@@ -830,7 +830,7 @@ python attackzoo.py dataset</code></pre>
       </ul>
       -->
       <h2>Contribuição</h2>
-      <p class="prose">O percurso resulta numa cadeia completa, que vai da decisão de infraestrutura à avaliação empírica de detecção e de caracterização, acompanhada da declaração de sob quais condições ela se sustenta. Os artefatos estão preservados e, com exceção da condição institucional de regras, reexecutáveis por terceiros: as análises, a partir dos artefatos publicados; o processamento das capturas, a partir de uma campanha regenerada com o <em>testbed</em> ou das capturas originais, preservadas. O pacote de dados publicado ainda não traz a trilha NTLFlowLyzer, que a versão revisada prevista deve incluir.</p>
+      <p class="prose">O percurso resulta numa cadeia completa, que vai da decisão de infraestrutura à avaliação empírica de detecção e de caracterização, acompanhada da declaração de sob quais condições ela se sustenta. Os artefatos estão preservados e, com exceção da condição institucional de regras, o trabalho é reexecutável por terceiros: as análises, a partir dos artefatos publicados; o processamento das capturas, a partir de uma campanha regenerada com o <em>testbed</em>, já que as capturas originais, preservadas, não são publicadas. O pacote de dados publicado ainda não traz a trilha NTLFlowLyzer, que a versão revisada prevista deve incluir.</p>
       <h2 class="mt">Outras versões</h2>
       <p class="versions">Este site começou como apoio ao exame de qualificação. <a href="../">A versão da qualificação</a>, com as frentes ainda em andamento e o cronograma original, continua disponível.</p>
     </div>
